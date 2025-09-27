@@ -7,6 +7,12 @@ from slugify import slugify
 from git import Repo
 
 
+def is_off_hours(dt):
+    """Check if `dt` is during weekend or after 8 AM or after 8 PM."""
+    # monday is 0, sunday is 6
+    return dt.weekday() >= 5 or dt.hour < 8 or dt.hour >= 20
+
+
 def get_repo(repo_url, repo_dir):
     if not os.path.exists(repo_dir):
         print(f"Cloning '{repo_url}' into '{repo_dir}/'...")
@@ -16,11 +22,14 @@ def get_repo(repo_url, repo_dir):
 
 def extract_commits_stats(repo_dir):
     repo = Repo(repo_dir)
-    stats = defaultdict(lambda: {"total": 0, "name": ""})
+    stats = defaultdict(lambda: {"name": "", "off_hours": 0, "total": 0})
     for commit in repo.iter_commits("main"):
         author_id = slugify(commit.author.name)
-        stats[author_id]["total"] += 1
-        stats[author_id]["name"] = commit.author.name
+        author_stats = stats[author_id]
+        author_stats["name"] = commit.author.name
+        author_stats["total"] += 1
+        if is_off_hours(commit.authored_datetime):
+            author_stats["off_hours"] += 1
     return stats
 
 
@@ -30,7 +39,7 @@ def main():
     get_repo(repo_url, repo_dir)
     stats = extract_commits_stats(repo_dir)
     for k, v in stats.items():
-        print(k, v["name"], v["total"])
+        print(f"{v['name']} : {v['off_hours']} / {v['total']}")
 
 
 if __name__ == "__main__":
