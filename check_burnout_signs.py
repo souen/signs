@@ -31,7 +31,7 @@ class CommitterStat:
         return (self.off_hours / self.total) * 100 if self.total else 0
 
 
-def get_repo(repo_url, repo_dir):
+def clone_repo(repo_url, repo_dir):
     if not os.path.exists(repo_dir):
         print(f"Cloning '{repo_url}' into '{repo_dir}/'...")
         Repo.clone_from(repo_url, repo_dir)
@@ -58,7 +58,7 @@ def extract_committers_stats(repo_dir):
 def main():
     repo_url = REPO_URL
     repo_dir = REPO_DIR
-    get_repo(repo_url, repo_dir)
+    clone_repo(repo_url, repo_dir)
     committers = extract_committers_stats(repo_dir)
     for committer in committers:
         print(
