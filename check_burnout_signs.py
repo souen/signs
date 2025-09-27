@@ -66,7 +66,7 @@ def extract_committers_stats(repo_dir, since, until):
 
 
 @click.command()
-@click.option("--repo_url", type=str, default=DEFAULT_REPO_URL)
+@click.option("--repo-url", type=str, default=DEFAULT_REPO_URL)
 @click.option("--since", type=click.DateTime(formats=("%Y-%m-%d",)))
 @click.option("--until", type=click.DateTime(formats=("%Y-%m-%d",)))
 @click.option("--min-commits", type=int, default=MIN_COMMITS)
