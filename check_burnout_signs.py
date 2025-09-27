@@ -3,6 +3,7 @@
 import os
 from collections import defaultdict
 
+from slugify import slugify
 from git import Repo
 
 
@@ -17,7 +18,8 @@ def extract_commits_stats(repo_dir):
     repo = Repo(repo_dir)
     stats = defaultdict(lambda: {"total": 0})
     for commit in repo.iter_commits("main"):
-        stats[commit.author.name]["total"] += 1
+        author_id = slugify(commit.author.name)
+        stats[author_id]["total"] += 1
     return stats
 
 
