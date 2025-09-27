@@ -49,10 +49,9 @@ def clone_repo(repo_url, repo_dir):
         print("Cloned!")
 
 
-def extract_committers_stats(repo_dir, since, until, min_commits):
+def extract_committers_stats(repo_dir, since, until):
     """
-    Given a `repo_dir` (a local git repo), extract a list of CommitterStat instances, sorted
-    by rate.
+    Given the local git repo `repo_dir`, extract a list of CommitterStat instances.
     """
     repo = Repo(repo_dir)
     committers = {}
@@ -63,11 +62,7 @@ def extract_committers_stats(repo_dir, since, until, min_commits):
         committers[author_id].total += 1
         if is_off_hours(commit.authored_datetime):
             committers[author_id].off_hours += 1
-    # ignore occasional committers
-    committers = [cs for cs in committers.values() if cs.total >= min_commits]
-    # sort committers by off hours rate, higher first
-    committers.sort(key=lambda x: x.rate, reverse=True)
-    return committers
+    return committers.values()
 
 
 @click.command()
@@ -78,7 +73,11 @@ def extract_committers_stats(repo_dir, since, until, min_commits):
 def main(repo_url, since, until, min_commits):
     repo_dir = get_repo_dir(repo_url)
     clone_repo(repo_url, repo_dir)
-    committers = extract_committers_stats(repo_dir, since, until, min_commits)
+    committers = extract_committers_stats(repo_dir, since, until)
+    # ignore occasional committers
+    committers = [cs for cs in committers if cs.total >= min_commits]
+    # sort committers by off hours rate, higher first
+    committers.sort(key=lambda x: x.rate, reverse=True)
     data = [
         (
             f"{committer.name}",
