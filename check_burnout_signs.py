@@ -44,7 +44,9 @@ def main():
     get_repo(repo_url, repo_dir)
     stats = extract_commits_stats(repo_dir)
     for k, v in stats.items():
-        print(f"{v['name']} : {v['off_hours']} / {v['total']}")
+        name, off_hours, total = v["name"], v["off_hours"], v["total"]
+        rate = (off_hours / total) * 100
+        print(f"{name} : {rate:.1f}% [{off_hours} / {total}]")
 
 
 if __name__ == "__main__":
