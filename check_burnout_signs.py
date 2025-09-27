@@ -7,6 +7,9 @@ from slugify import slugify
 from git import Repo
 
 
+MIN_COMMITS = 10
+
+
 def is_off_hours(dt):
     """Check if `dt` is during weekend or after 8 AM or after 8 PM."""
     # monday is 0, sunday is 6
@@ -30,6 +33,8 @@ def extract_commits_stats(repo_dir):
         author_stats["total"] += 1
         if is_off_hours(commit.authored_datetime):
             author_stats["off_hours"] += 1
+    # ignore occasional committers
+    stats = {k: v for (k, v) in stats.items() if v["total"] >= MIN_COMMITS}
     return stats
 
 
