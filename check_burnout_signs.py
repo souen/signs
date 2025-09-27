@@ -10,7 +10,7 @@ from tabulate import tabulate
 
 
 REPO_URL = "https://git.entrouvert.org/entrouvert/passerelle.git"
-REPO_DIR = "passerelle"
+REPOS_DIR = "repos"
 MIN_COMMITS = 10
 
 
@@ -31,6 +31,12 @@ class CommitterStat:
     @property
     def rate(self):
         return (self.off_hours / self.total) * 100 if self.total else 0
+
+
+def get_repo_dir(repo_url):
+    # extract repo name: "https://git.entrouvert.org/entrouvert/passerelle.git" -> "passerelle"
+    repo_name = repo_url.split("/")[-1].removesuffix(".git")
+    return f"{REPOS_DIR}/{repo_name}"
 
 
 def clone_repo(repo_url, repo_dir):
@@ -66,11 +72,11 @@ def extract_committers_stats(repo_dir, since, until, min_commits):
 
 @click.command()
 @click.option("--repo_url", type=str, default=REPO_URL)
-@click.option("--repo_dir", type=str, default=REPO_DIR)
 @click.option("--since", type=click.DateTime(formats=("%Y-%m-%d",)))
 @click.option("--until", type=click.DateTime(formats=("%Y-%m-%d",)))
 @click.option("--min-commits", type=int, default=MIN_COMMITS)
-def main(repo_url, repo_dir, since, until, min_commits):
+def main(repo_url, since, until, min_commits):
+    repo_dir = get_repo_dir(repo_url)
     clone_repo(repo_url, repo_dir)
     committers = extract_committers_stats(repo_dir, since, until, min_commits)
     data = [
