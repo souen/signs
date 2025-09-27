@@ -62,7 +62,7 @@ def main():
     committers = extract_committers_stats(repo_dir)
     for committer in committers:
         print(
-            f"{committer.name} : {committer.rate:.1f}% [{committer.off_hours} / {committer.total}]"
+            f"{committer.name}: {committer.rate:.1f}% [{committer.off_hours} / {committer.total}]"
         )
 
 
