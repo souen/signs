@@ -15,7 +15,7 @@ MIN_COMMITS = 10
 
 
 def is_off_hours(dt):
-    """Check if datetime instance`dt` is during weekend or after 8 AM or after 8 PM."""
+    """Check if datetime instance`dt` is during weekend or before 8 AM or after 8 PM."""
     # monday is 0, sunday is 6
     return dt.weekday() >= 5 or dt.hour < 8 or dt.hour >= 20
 
@@ -51,7 +51,7 @@ def clone_repo(repo_url, repo_dir):
 
 def extract_committers_stats(repo_dir, since, until):
     """
-    Given the local git repo `repo_dir`, extract a list of CommitterStat instances.
+    Given a local git repo `repo_dir`, extract a list of CommitterStat instances.
     """
     repo = Repo(repo_dir)
     committers = {}
