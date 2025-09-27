@@ -7,6 +7,8 @@ from slugify import slugify
 from git import Repo
 
 
+REPO_URL = "https://git.entrouvert.org/entrouvert/passerelle.git"
+REPO_DIR = "passerelle"
 MIN_COMMITS = 10
 
 
@@ -54,8 +56,8 @@ def extract_committers_stats(repo_dir):
 
 
 def main():
-    repo_url = "https://git.entrouvert.org/entrouvert/passerelle.git"
-    repo_dir = "passerelle"
+    repo_url = REPO_URL
+    repo_dir = REPO_DIR
     get_repo(repo_url, repo_dir)
     committers = extract_committers_stats(repo_dir)
     for committer in committers:
