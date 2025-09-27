@@ -11,6 +11,8 @@ from tabulate import tabulate
 REPO_URL = "https://git.entrouvert.org/entrouvert/passerelle.git"
 REPO_DIR = "passerelle"
 MIN_COMMITS = 10
+SINCE_DATE = "2025-01-01"
+UNTIL_DATE = "2026-01-01"
 
 
 def is_off_hours(dt):
@@ -49,7 +51,7 @@ def extract_committers_stats(repo_dir):
     """
     repo = Repo(repo_dir)
     committers = {}
-    for commit in repo.iter_commits("main"):
+    for commit in repo.iter_commits("main", since=SINCE_DATE, until=UNTIL_DATE):
         author_id = slugify(commit.author.name)
         if author_id not in committers:
             committers[author_id] = CommitterStat(name=commit.author.name)
