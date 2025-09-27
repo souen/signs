@@ -15,7 +15,7 @@ MIN_COMMITS = 10
 
 
 def is_off_hours(dt):
-    """Check if `dt` is during weekend or after 8 AM or after 8 PM."""
+    """Check if datetime instance`dt` is during weekend or after 8 AM or after 8 PM."""
     # monday is 0, sunday is 6
     return dt.weekday() >= 5 or dt.hour < 8 or dt.hour >= 20
 
@@ -34,7 +34,7 @@ class CommitterStat:
 
 
 def get_repo_dir(repo_url):
-    # extract repo name: "https://git.entrouvert.org/entrouvert/passerelle.git" -> "passerelle"
+    # extract repo name: "https://example.org/user/passerelle.git" -> "passerelle"
     repo_name = repo_url.split("/")[-1].removesuffix(".git")
     return f"{REPOS_DIR}/{repo_name}"
 
