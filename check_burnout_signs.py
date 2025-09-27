@@ -9,7 +9,7 @@ from git import Repo
 from tabulate import tabulate
 
 
-REPO_URL = "https://git.entrouvert.org/entrouvert/passerelle.git"
+DEFAULT_REPO_URL = "https://git.entrouvert.org/entrouvert/passerelle.git"
 REPOS_DIR = "repos"
 MIN_COMMITS = 10
 
@@ -71,7 +71,7 @@ def extract_committers_stats(repo_dir, since, until, min_commits):
 
 
 @click.command()
-@click.option("--repo_url", type=str, default=REPO_URL)
+@click.option("--repo_url", type=str, default=DEFAULT_REPO_URL)
 @click.option("--since", type=click.DateTime(formats=("%Y-%m-%d",)))
 @click.option("--until", type=click.DateTime(formats=("%Y-%m-%d",)))
 @click.option("--min-commits", type=int, default=MIN_COMMITS)
