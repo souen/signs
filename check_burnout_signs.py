@@ -3,6 +3,7 @@
 import os
 from dataclasses import dataclass
 
+import click
 from slugify import slugify
 from git import Repo
 from tabulate import tabulate
@@ -11,8 +12,6 @@ from tabulate import tabulate
 REPO_URL = "https://git.entrouvert.org/entrouvert/passerelle.git"
 REPO_DIR = "passerelle"
 MIN_COMMITS = 10
-SINCE_DATE = "2025-01-01"
-UNTIL_DATE = "2026-01-01"
 
 
 def is_off_hours(dt):
@@ -44,14 +43,14 @@ def clone_repo(repo_url, repo_dir):
         print("Cloned!")
 
 
-def extract_committers_stats(repo_dir):
+def extract_committers_stats(repo_dir, since, until, min_commits):
     """
     Given a `repo_dir` (a local git repo), extract a list of CommitterStat instances, sorted
     by rate.
     """
     repo = Repo(repo_dir)
     committers = {}
-    for commit in repo.iter_commits("main", since=SINCE_DATE, until=UNTIL_DATE):
+    for commit in repo.iter_commits("main", since=since, until=until):
         author_id = slugify(commit.author.name)
         if author_id not in committers:
             committers[author_id] = CommitterStat(name=commit.author.name)
@@ -59,17 +58,21 @@ def extract_committers_stats(repo_dir):
         if is_off_hours(commit.authored_datetime):
             committers[author_id].off_hours += 1
     # ignore occasional committers
-    committers = [cs for cs in committers.values() if cs.total >= MIN_COMMITS]
+    committers = [cs for cs in committers.values() if cs.total >= min_commits]
     # sort committers by off hours rate, higher first
     committers.sort(key=lambda x: x.rate, reverse=True)
     return committers
 
 
-def main():
-    repo_url = REPO_URL
-    repo_dir = REPO_DIR
+@click.command()
+@click.option("--repo_url", type=str, default=REPO_URL)
+@click.option("--repo_dir", type=str, default=REPO_DIR)
+@click.option("--since", type=click.DateTime(formats=("%Y-%m-%d",)))
+@click.option("--until", type=click.DateTime(formats=("%Y-%m-%d",)))
+@click.option("--min-commits", type=int, default=MIN_COMMITS)
+def main(repo_url, repo_dir, since, until, min_commits):
     clone_repo(repo_url, repo_dir)
-    committers = extract_committers_stats(repo_dir)
+    committers = extract_committers_stats(repo_dir, since, until, min_commits)
     data = [
         (
             f"{committer.name}",
