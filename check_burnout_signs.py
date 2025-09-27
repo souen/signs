@@ -1,21 +1,33 @@
 #!/usr/bin/env python3
 
 import os
+from collections import defaultdict
 
 from git import Repo
 
 
-def get_repo():
-    repo_url = "https://git.entrouvert.org/entrouvert/passerelle.git"
-    repo_dir = "passerelle"
+def get_repo(repo_url, repo_dir):
     if not os.path.exists(repo_dir):
         print(f"Cloning '{repo_url}' into '{repo_dir}/'...")
         Repo.clone_from(repo_url, repo_dir)
         print("Cloned!")
 
 
+def extract_commits_stats(repo_dir):
+    repo = Repo(repo_dir)
+    stats = defaultdict(lambda: {"total": 0})
+    for commit in repo.iter_commits("main"):
+        stats[commit.author.name]["total"] += 1
+    return stats
+
+
 def main():
-    get_repo()
+    repo_url = "https://git.entrouvert.org/entrouvert/passerelle.git"
+    repo_dir = "passerelle"
+    get_repo(repo_url, repo_dir)
+    stats = extract_commits_stats(repo_dir)
+    for k, v in stats.items():
+        print(k, v["total"])
 
 
 if __name__ == "__main__":
