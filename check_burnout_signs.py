@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from slugify import slugify
 from git import Repo
+from tabulate import tabulate
 
 
 REPO_URL = "https://git.entrouvert.org/entrouvert/passerelle.git"
@@ -67,10 +68,17 @@ def main():
     repo_dir = REPO_DIR
     clone_repo(repo_url, repo_dir)
     committers = extract_committers_stats(repo_dir)
-    for committer in committers:
-        print(
-            f"{committer.name}: {committer.rate:.1f}% [{committer.off_hours} / {committer.total}]"
+    data = [
+        (
+            f"{committer.name}",
+            f"{committer.off_hours}/{committer.total}",
+            f"{committer.rate:.1f}%",
         )
+        for committer in committers
+    ]
+    print()
+    print(tabulate(data, headers=("Name", "Commits: off hours/total", "Rate")))
+    print()
 
 
 if __name__ == "__main__":
