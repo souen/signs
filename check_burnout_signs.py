@@ -32,6 +32,9 @@ class CommitterStat:
 
 
 def clone_repo(repo_url, repo_dir):
+    """
+    If `repo_dir` does not exist, clone `repo_url` into it.
+    """
     if not os.path.exists(repo_dir):
         print(f"Cloning '{repo_url}' into '{repo_dir}/'...")
         Repo.clone_from(repo_url, repo_dir)
@@ -39,6 +42,10 @@ def clone_repo(repo_url, repo_dir):
 
 
 def extract_committers_stats(repo_dir):
+    """
+    Given a `repo_dir` (a local git repo), extract a list of CommitterStat instances, sorted
+    by rate.
+    """
     repo = Repo(repo_dir)
     committers = {}
     for commit in repo.iter_commits("main"):
