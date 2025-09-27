@@ -16,10 +16,11 @@ def get_repo(repo_url, repo_dir):
 
 def extract_commits_stats(repo_dir):
     repo = Repo(repo_dir)
-    stats = defaultdict(lambda: {"total": 0})
+    stats = defaultdict(lambda: {"total": 0, "name": ""})
     for commit in repo.iter_commits("main"):
         author_id = slugify(commit.author.name)
         stats[author_id]["total"] += 1
+        stats[author_id]["name"] = commit.author.name
     return stats
 
 
@@ -29,7 +30,7 @@ def main():
     get_repo(repo_url, repo_dir)
     stats = extract_commits_stats(repo_dir)
     for k, v in stats.items():
-        print(k, v["total"])
+        print(k, v["name"], v["total"])
 
 
 if __name__ == "__main__":
