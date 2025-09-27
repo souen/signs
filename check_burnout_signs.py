@@ -48,6 +48,8 @@ def extract_committers_stats(repo_dir):
             committers[author_id].off_hours += 1
     # ignore occasional committers
     committers = [cs for cs in committers.values() if cs.total >= MIN_COMMITS]
+    # sort committers by off hours rate, higher first
+    committers.sort(key=lambda x: x.rate, reverse=True)
     return committers
 
 
