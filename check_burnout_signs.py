@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import os
+from pathlib import Path
 from dataclasses import dataclass
 
 import click
@@ -36,7 +36,7 @@ class CommitterStat:
 def get_repo_dir(repo_url):
     """Given a git repository's URL, build a path to local directory."""
     # extract repo name: "https://example.org/user/passerelle.git" -> "passerelle"
-    repo_name = repo_url.split("/")[-1].removesuffix(".git")
+    repo_name = Path(repo_url).name.removesuffix(".git")
     return f"{REPOS_DIR}/{repo_name}"
 
 
@@ -44,7 +44,7 @@ def clone_repo(repo_url, repo_dir):
     """
     Clone git repository in local directory, unless it already exists.
     """
-    if not os.path.exists(repo_dir):
+    if not Path(repo_dir).exists():
         print(f"Cloning '{repo_url}' into '{repo_dir}/'...")
         Repo.clone_from(repo_url, repo_dir)
         print("Cloned!")
