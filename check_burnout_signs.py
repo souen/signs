@@ -55,7 +55,7 @@ def extract_committers_stats(repo_dir, since, until):
     """
     repo = Repo(repo_dir)
     committers = {}
-    for commit in repo.iter_commits("main", since=since, until=until):
+    for commit in repo.iter_commits(repo.active_branch, since=since, until=until):
         author_id = slugify(commit.author.name)
         if author_id not in committers:
             committers[author_id] = CommitterStat(name=commit.author.name)
