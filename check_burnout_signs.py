@@ -34,6 +34,7 @@ class CommitterStat:
 
 
 def get_repo_dir(repo_url):
+    """Given a git repository's URL, build a path to local directory."""
     # extract repo name: "https://example.org/user/passerelle.git" -> "passerelle"
     repo_name = repo_url.split("/")[-1].removesuffix(".git")
     return f"{REPOS_DIR}/{repo_name}"
@@ -41,7 +42,7 @@ def get_repo_dir(repo_url):
 
 def clone_repo(repo_url, repo_dir):
     """
-    If `repo_dir` does not exist, clone `repo_url` into it.
+    Clone git repository in local directory, unless it already exists.
     """
     if not os.path.exists(repo_dir):
         print(f"Cloning '{repo_url}' into '{repo_dir}/'...")
