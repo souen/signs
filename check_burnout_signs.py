@@ -4,6 +4,7 @@ from pathlib import Path
 from dataclasses import dataclass
 
 import click
+import plotext as plt
 from slugify import slugify
 from git import Repo
 from tabulate import tabulate
@@ -25,6 +26,8 @@ class CommitterStat:
     """Class for keeping track of a committer's statistics."""
 
     name: str
+    days: list
+    hours: list
     off_hours: int = 0
     total: int = 0
 
@@ -59,8 +62,12 @@ def extract_committers_stats(repo_dir, since, until):
     for commit in repo.iter_commits(repo.active_branch, since=since, until=until):
         author_id = slugify(commit.author.name)
         if author_id not in committers:
-            committers[author_id] = CommitterStat(name=commit.author.name)
+            committers[author_id] = CommitterStat(name=commit.author.name, days=[], hours=[])
         committers[author_id].total += 1
+        dt = commit.authored_datetime
+        committers[author_id].days.append(dt.strftime("%d/%m/%Y"))
+        committers[author_id].hours.append(dt.hour + dt.minute / 60)
+
         if is_off_hours(commit.authored_datetime):
             committers[author_id].off_hours += 1
     return committers.values()
@@ -90,6 +97,18 @@ def main(repo_url, since, until, min_commits):
     print()
     print(tabulate(data, headers=("Name", "Commits: off hours/total", "Rate")))
     print()
+
+    # more graphic display
+    for committer in committers:
+        plt.scatter(committer.days, committer.hours, marker="dot")
+        plt.title(f"Commits de {committer.name}")
+        plt.xlabel("Date")
+        plt.ylabel("Heure")
+        plt.ylim(0, 24)
+        plt.hline(8, color="red")
+        plt.hline(20, color="red")
+        plt.show()
+        plt.clf()
 
 
 if __name__ == "__main__":

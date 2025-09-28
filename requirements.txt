@@ -2,3 +2,4 @@ GitPython==3.1.45
 python-slugify==8.0.4
 tabulate==0.9.0
 click==8.3.0
+plotext==5.3.2
